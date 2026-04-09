@@ -1,0 +1,26 @@
+# Process example: multipart file upload with validation
+# Run with: loadtester run -script examples/multipart_upload.lt
+
+set base: "https://httpbin.org"
+
+PROCESS upload_and_check:
+
+# Step 1: Upload a file via multipart
+POST {base}/post
+  header Authorization: Bearer {env:API_TOKEN}
+  form_field category: assets
+  form_file document: ./testdata/sample.txt
+  expect_status 200
+
+echo: upload complete, checking redirect...
+
+# Step 2: Check redirect behavior
+GET {base}/redirect-to?url=https://httpbin.org/get
+  no_redirect
+  assert status eq 302
+  assert header:Location contains httpbin.org
+
+END
+
+phase 0-3s, rps:1, dist:uniform
+timeout 30s

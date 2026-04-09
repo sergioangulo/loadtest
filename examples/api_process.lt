@@ -1,0 +1,29 @@
+# Process example: sequential API workflow
+# Run with: loadtester run -script examples/api_process.lt
+# Explain: loadtester run -script examples/api_process.lt -explain
+
+set base: "https://httpbin.org"
+
+PROCESS create_and_verify:
+
+# Step 1: Create a resource
+POST {base}/post
+  header Content-Type: application/json
+  header Authorization: Bearer {env:API_TOKEN}
+  body {"name": "item-{stamp}", "type": "widget"}
+  expect_status 200
+
+echo: resource created, verifying...
+
+wait 1000
+
+# Step 2: Verify the resource exists
+GET {base}/get
+  header Accept: application/json
+  expect_status 200
+  assert status eq 200
+
+END
+
+phase 0-5s, rps:1, dist:uniform
+timeout 30s

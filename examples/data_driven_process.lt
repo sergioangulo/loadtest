@@ -1,0 +1,23 @@
+# Process example: data-driven process with CSV variables
+# Run with: loadtester run -script examples/data_driven_process.lt
+
+set base: "https://httpbin.org"
+
+PROCESS greet_users:
+
+POST {base}/post
+  header Content-Type: application/json
+  body {"greeting": "Hello {name}", "role": "{role}"}
+  expect_status 200
+
+END
+
+DATA csv:
+name,role
+alice,admin
+bob,editor
+charlie,viewer
+END
+
+phase 0-5s, rps:1, dist:uniform
+timeout 30s

@@ -1,0 +1,25 @@
+# Process example: assertions with not_contains
+# Run with: loadtester run -script examples/assertions_demo.lt
+
+set base: "https://httpbin.org"
+
+PROCESS validate_responses:
+
+# Verify a successful response
+GET {base}/status/200
+  assert status eq 200
+
+# Verify redirect with header assertions
+GET {base}/redirect-to?url=https://httpbin.org/get
+  no_redirect
+  assert status eq 302
+  assert header:Location contains httpbin.org
+  assert header:Location not_contains malicious.com
+
+END
+
+phase 0-3s, rps:1, dist:uniform
+timeout 30s
+
+assert p99 < 2000ms
+assert error_rate < 5.0

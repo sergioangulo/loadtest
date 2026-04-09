@@ -1,0 +1,24 @@
+# Binary
+loadtester
+loadtester-*
+*.exe
+
+# Saved configs (runtime data)
+configs/
+
+# Analysis reports (user-generated)
+analisis/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Misc
+*.zip
+*.png

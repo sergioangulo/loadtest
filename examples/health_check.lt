@@ -1,0 +1,20 @@
+# Load test example using DSL syntax
+# Run with: loadtester run -script examples/health_check.lt
+
+set base: "https://httpbin.org"
+
+GET {base}/get
+  header Accept: application/json
+  expect_status 200
+
+POST {base}/post
+  header Content-Type: application/json
+  body {"test": "load-{{.RequestIndex}}"}
+  expect_status 200
+
+phase 0-5s, rps:2, dist:uniform
+timeout 30s
+think_time 100ms
+
+assert p99 < 500ms
+assert error_rate < 10.0
